@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Register route middleware aliases that may be missing
+        if ($this->app->bound('router')) {
+            $this->app['router']->aliasMiddleware('is.admin', \App\Http\Middleware\IsAdmin::class);
+        }
     }
 }
