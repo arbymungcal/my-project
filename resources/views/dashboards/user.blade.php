@@ -1,143 +1,295 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="dashboard-container">
-    <div class="dashboard-header">
-        <h2><i class="fas fa-tachometer-alt"></i> User Dashboard</h2>
-        <p class="subtitle">Welcome back, {{ auth()->user()->name }}!</p>
+<div class="user-dashboard">
+    <!-- Hero Section -->
+    <div class="dashboard-hero">
+        <div class="hero-pattern"></div>
+        <div class="hero-content">
+            <div class="welcome-badge">
+                <i class="fas fa-calendar-check"></i>
+                <span>Dashboard</span>
+            </div>
+            <h1 class="welcome-title">
+                Welcome back, <span class="user-name">{{ auth()->user()->name }}</span>
+            </h1>
+            <p class="welcome-subtitle">
+                Manage your facility reservations and browse available spaces
+            </p>
+            <div class="quick-stats">
+                <div class="stat-chip">
+                    <i class="fas fa-building"></i>
+                    <span>{{ $facilities->count() }} Facilities Available</span>
+                </div>
+                <div class="stat-chip">
+                    <i class="fas fa-clock"></i>
+                    <span>{{ $reservations->where('status', 'pending')->count() }} Pending Requests</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     @if(session('success'))
-        <div class="alert-custom alert-success">
-            <i class="fas fa-check-circle"></i> {{ session('success') }}
+        <div class="notification-card notification-success">
+            <div class="notification-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="notification-content">
+                <h4>Success!</h4>
+                <p>{{ session('success') }}</p>
+            </div>
+            <button class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     @endif
     
     @if(session('error'))
-        <div class="alert-custom alert-error">
-            <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
+        <div class="notification-card notification-error">
+            <div class="notification-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="notification-content">
+                <h4>Error</h4>
+                <p>{{ session('error') }}</p>
+            </div>
+            <button class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     @endif
 
     <!-- Available Facilities Section -->
-    <div class="section-card">
-        <div class="section-header">
-            <h3><i class="fas fa-building"></i> Available Facilities</h3>
-            <p>Reserve facilities that are currently available</p>
+    <div class="dashboard-section">
+        <div class="section-header-modern">
+            <div class="header-left">
+                <div class="header-icon-wrapper">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="header-text">
+                    <h2 class="section-title">Available Facilities</h2>
+                    <p class="section-description">Browse and reserve facilities that match your needs</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="facility-count-badge">
+                    {{ $facilities->count() }} {{ Str::plural('Facility', $facilities->count()) }}
+                </span>
+            </div>
         </div>
         
-        <div class="facility-grid">
+        <div class="facility-grid-modern">
             @forelse($facilities as $facility)
-            <div class="facility-card">
-                <div class="facility-icon">
-                    <i class="fas fa-door-open"></i>
+            <div class="facility-card-modern">
+                <div class="card-header-gradient" style="background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);"></div>
+                <div class="card-content">
+                    <div class="facility-icon-circle">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                    <h3 class="facility-name">{{ $facility->name }}</h3>
+                    <p class="facility-description">{{ Str::limit($facility->description, 100) }}</p>
+                    
+                    <div class="facility-features">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <span class="feature-label">Location</span>
+                                <span class="feature-value">{{ $facility->location }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="feature-text">
+                                <span class="feature-label">Capacity</span>
+                                <span class="feature-value">{{ $facility->capacity }} people</span>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="feature-text">
+                                <span class="feature-label">Availability</span>
+                                <span class="feature-value">{{ $facility->available_hours }} hours/day</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="{{ route('reservations.create', ['facility' => $facility->id]) }}" class="reserve-button">
+                        <span>Reserve Now</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
-                <h5>{{ $facility->name }}</h5>
-                <p class="facility-description">{{ $facility->description }}</p>
-                <div class="facility-details">
-                    <div class="detail-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span>{{ $facility->location }}</span>
-                    </div>
-                    <div class="detail-item">
-                        <i class="fas fa-users"></i>
-                        <span>{{ $facility->capacity }} people</span>
-                    </div>
-                    <div class="detail-item">
-                        <i class="fas fa-clock"></i>
-                        <span>{{ $facility->available_hours }} hours</span>
-                    </div>
-                </div>
-                <a href="{{ route('reservations.create', ['facility' => $facility->id]) }}" class="btn-reserve">
-                    <i class="fas fa-calendar-check"></i> Reserve Now
-                </a>
             </div>
             @empty
-            <div class="empty-state">
-                <i class="fas fa-info-circle"></i>
-                <p>No facilities available at the moment. All facilities are currently reserved.</p>
+            <div class="empty-state-modern">
+                <div class="empty-state-icon">
+                    <i class="fas fa-door-closed"></i>
+                </div>
+                <h3 class="empty-state-title">No Facilities Available</h3>
+                <p class="empty-state-description">
+                    All facilities are currently reserved. Please check back later or contact the administrator.
+                </p>
+                <button class="refresh-button" onclick="location.reload()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
             </div>
             @endforelse
         </div>
     </div>
 
     <!-- My Reservations Section -->
-    <div class="section-card">
-        <div class="section-header">
-            <h3><i class="fas fa-calendar-alt"></i> My Reservations</h3>
-            <p>Track your reservation requests and their status</p>
+    <div class="dashboard-section">
+        <div class="section-header-modern">
+            <div class="header-left">
+                <div class="header-icon-wrapper">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="header-text">
+                    <h2 class="section-title">My Reservations</h2>
+                    <p class="section-description">Track the status of your reservation requests</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="reservation-count-badge">
+                    {{ $reservations->count() }} Total
+                </span>
+            </div>
         </div>
         
         @if($reservations->count() > 0)
-        <div class="table-container">
-            <table class="reservations-table">
-                <thead>
-                    <tr>
-                        <th><i class="fas fa-building"></i> Facility</th>
-                        <th><i class="fas fa-align-left"></i> Description</th>
-                        <th><i class="fas fa-info-circle"></i> Status</th>
-                        <th><i class="fas fa-calendar"></i> Submitted</th>
-                        <th><i class="fas fa-calendar-check"></i> Available Date</th>
-                        <th><i class="fas fa-cog"></i> Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($reservations as $reservation)
-                    <tr>
-                        <td><strong>{{ $reservation->facility->name }}</strong></td>
-                        <td>{{ Str::limit($reservation->description, 50) }}</td>
-                        <td>
+        <div class="reservations-timeline">
+            @foreach($reservations as $reservation)
+            <div class="reservation-card {{ $reservation->status }}">
+                <div class="reservation-status-indicator">
+                    <div class="status-dot status-{{ $reservation->status }}"></div>
+                </div>
+                
+                <div class="reservation-content">
+                    <div class="reservation-header">
+                        <div class="reservation-title">
+                            <h4 class="facility-title">{{ $reservation->facility->name }}</h4>
+                            <span class="reservation-id">#{{ $reservation->id }}</span>
+                        </div>
+                        <div class="reservation-status-badge">
                             @if($reservation->status === 'pending')
                                 <span class="status-badge status-pending">
-                                    <i class="fas fa-clock"></i> Pending
+                                    <i class="fas fa-clock"></i>
+                                    Pending Review
                                 </span>
                             @elseif($reservation->status === 'approved')
                                 <span class="status-badge status-approved">
-                                    <i class="fas fa-check-circle"></i> Approved
+                                    <i class="fas fa-check-circle"></i>
+                                    Approved
                                 </span>
                             @elseif($reservation->status === 'rejected')
                                 <span class="status-badge status-rejected">
-                                    <i class="fas fa-times-circle"></i> Rejected
+                                    <i class="fas fa-times-circle"></i>
+                                    Rejected
                                 </span>
                             @else
                                 <span class="status-badge status-cancelled">
-                                    <i class="fas fa-ban"></i> Cancelled
+                                    <i class="fas fa-ban"></i>
+                                    Cancelled
                                 </span>
                             @endif
-                        </td>
-                        <td>{{ $reservation->created_at->format('M d, Y') }}</td>
-                        <td>
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-details">
+                        <div class="detail-group">
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-align-left"></i>
+                                    <span>Purpose:</span>
+                                </div>
+                                <div class="detail-value">
+                                    {{ Str::limit($reservation->description, 80) }}
+                                </div>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <div class="detail-label">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Submitted:</span>
+                                </div>
+                                <div class="detail-value">
+                                    {{ $reservation->created_at->format('F d, Y') }}
+                                    <span class="detail-meta">{{ $reservation->created_at->diffForHumans() }}</span>
+                                </div>
+                            </div>
+                            
                             @if($reservation->status === 'approved' && $reservation->available_date)
-                                <span class="date-badge">
-                                    <i class="fas fa-calendar-day"></i> {{ $reservation->available_date->format('M d, Y') }}
-                                </span>
-                            @else
-                                <span class="text-muted">-</span>
+                            <div class="detail-row highlight">
+                                <div class="detail-label">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <span>Available From:</span>
+                                </div>
+                                <div class="detail-value">
+                                    <strong>{{ $reservation->available_date->format('F d, Y') }}</strong>
+                                    <span class="detail-meta">({{ $reservation->available_date->diffForHumans() }})</span>
+                                </div>
+                            </div>
                             @endif
-                        </td>
-                        <td>
-                            @if($reservation->status === 'pending')
-                            <form action="{{ route('reservations.destroy', $reservation) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-cancel" onclick="return confirm('Are you sure you want to cancel this reservation?')">
-                                    <i class="fas fa-times"></i> Cancel
-                                </button>
-                            </form>
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-footer">
+                        @if($reservation->status === 'pending')
+                        <form action="{{ route('reservations.destroy', $reservation) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="cancel-button" onclick="return confirm('Are you sure you want to cancel this reservation?')">
+                                <i class="fas fa-times"></i>
+                                <span>Cancel Request</span>
+                            </button>
+                        </form>
+                        @elseif($reservation->status === 'approved')
+                        <div class="approved-message">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Your reservation has been approved</span>
+                        </div>
+                        @elseif($reservation->status === 'rejected')
+                        <div class="rejected-message">
+                            <i class="fas fa-info-circle"></i>
+                            <span>This reservation request was declined</span>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @endforeach
         </div>
+        
+        @if($reservations->count() > 5)
+        <div class="view-more-container">
+            <button class="view-more-button">
+                <span>View All Reservations</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        @endif
+        
         @else
-        <div class="empty-state">
-            <i class="fas fa-calendar-times"></i>
-            <p>You haven't made any reservations yet.</p>
-            <a href="#available-facilities" class="btn-reserve">Browse Facilities</a>
+        <div class="empty-state-modern compact">
+            <div class="empty-state-icon small">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h3 class="empty-state-title">No Reservations Yet</h3>
+            <p class="empty-state-description">
+                You haven't made any facility reservations. Browse available facilities above to get started.
+            </p>
+            <a href="#available-facilities" class="primary-button">
+                <i class="fas fa-search"></i>
+                <span>Browse Facilities</span>
+            </a>
         </div>
         @endif
     </div>
@@ -148,347 +300,786 @@
         --hcc-blue: #1a3a52;
         --hcc-blue-dark: #0f2432;
         --hcc-blue-light: #2d5a7b;
+        --hcc-blue-lighter: #3a6b91;
+        --hcc-blue-xlight: #4a7ca8;
         --hcc-gold: #d4af37;
         --hcc-gold-dark: #b8941f;
+        --hcc-gold-light: #e6c56e;
+        --hcc-gold-xlight: #f3e0b5;
+        --hcc-success: #10b981;
+        --hcc-success-light: #d1fae5;
+        --hcc-warning: #f59e0b;
+        --hcc-warning-light: #fef3c7;
+        --hcc-danger: #ef4444;
+        --hcc-danger-light: #fee2e2;
+        
+        --background-primary: #ffffff;
+        --background-secondary: #f8fafc;
+        --background-tertiary: #f1f5f9;
+        --background-card: #ffffff;
+        
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-tertiary: #64748b;
+        --text-muted: #94a3b8;
+        
+        --border-light: #e2e8f0;
+        --border-medium: #cbd5e1;
+        --border-strong: #94a3b8;
+        
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        
+        --radius-sm: 0.375rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+        --radius-2xl: 1.5rem;
     }
 
-    .dashboard-container {
-        padding: 40px 20px;
-        max-width: 1400px;
-        margin: 0 auto;
-    }
-
-    .dashboard-header {
-        text-align: center;
-        margin-bottom: 50px;
-        padding: 40px 20px;
-        background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);
-        border-radius: 16px;
-        color: white;
-        box-shadow: 0 8px 24px rgba(26, 58, 82, 0.3);
-    }
-
-    .dashboard-header h2 {
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin-bottom: 10px;
-        color: white;
-    }
-
-    .dashboard-header .subtitle {
-        font-size: 1.1rem;
-        opacity: 0.95;
-        color: var(--hcc-gold);
-    }
-
-    .alert-custom {
-        padding: 16px 24px;
-        border-radius: 12px;
-        margin-bottom: 30px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-weight: 500;
-        animation: slideDown 0.5s ease;
-    }
-
-    .alert-success {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: white;
-        border-left: 4px solid #047857;
-    }
-
-    .alert-error {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        color: white;
-        border-left: 4px solid #b91c1c;
-    }
-
-    .section-card {
-        background: white;
-        border-radius: 16px;
-        padding: 40px;
-        margin-bottom: 40px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        border: 1px solid rgba(26, 58, 82, 0.1);
-    }
-
-    .section-header {
-        margin-bottom: 35px;
-        padding-bottom: 20px;
-        border-bottom: 2px solid var(--hcc-gold);
-    }
-
-    .section-header h3 {
-        color: var(--hcc-blue);
-        font-size: 1.8rem;
-        font-weight: 700;
-        margin-bottom: 8px;
-    }
-
-    .section-header p {
-        color: #6b7280;
-        font-size: 1rem;
+    * {
         margin: 0;
+        padding: 0;
+        box-sizing: border-box;
     }
 
-    .facility-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 28px;
+    .user-dashboard {
+        padding: 0 0 2rem 0;
+        background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+        min-height: 100vh;
     }
 
-    .facility-card {
-        background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
-        border: 2px solid rgba(26, 58, 82, 0.1);
-        border-radius: 16px;
-        padding: 28px;
-        transition: all 0.3s ease;
+    /* Hero Section */
+    .dashboard-hero {
+        background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-dark) 100%);
         position: relative;
         overflow: hidden;
+        margin-bottom: 2rem;
     }
 
-    .facility-card::before {
-        content: '';
+    .hero-pattern {
         position: absolute;
         top: 0;
         left: 0;
         right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, var(--hcc-blue) 0%, var(--hcc-gold) 100%);
-        transform: scaleX(0);
-        transition: transform 0.3s ease;
+        bottom: 0;
+        background-image: 
+            radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 40%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
     }
 
-    .facility-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 32px rgba(26, 58, 82, 0.2);
-        border-color: var(--hcc-blue);
+    .hero-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+        position: relative;
+        z-index: 2;
     }
 
-    .facility-card:hover::before {
-        transform: scaleX(1);
-    }
-
-    .facility-icon {
-        width: 60px;
-        height: 60px;
-        background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);
-        border-radius: 12px;
-        display: flex;
+    .welcome-badge {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 12px rgba(26, 58, 82, 0.3);
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        color: var(--hcc-gold-light);
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(212, 175, 55, 0.3);
     }
 
-    .facility-icon i {
+    .welcome-title {
+        color: white;
+        font-size: 2.75rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        margin-bottom: 0.75rem;
+    }
+
+    .user-name {
         color: var(--hcc-gold);
-        font-size: 28px;
+        position: relative;
+        display: inline-block;
     }
 
-    .facility-card h5 {
-        color: var(--hcc-blue);
-        font-size: 1.4rem;
-        font-weight: 700;
-        margin-bottom: 12px;
+    .user-name::after {
+        content: '';
+        position: absolute;
+        bottom: 0.25rem;
+        left: 0;
+        right: 0;
+        height: 0.25rem;
+        background: linear-gradient(90deg, var(--hcc-gold) 0%, transparent 100%);
+        border-radius: 0.125rem;
     }
 
-    .facility-description {
-        color: #4b5563;
-        font-size: 0.95rem;
-        margin-bottom: 20px;
+    .welcome-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.125rem;
+        max-width: 600px;
+        margin-bottom: 2rem;
         line-height: 1.6;
     }
 
-    .facility-details {
+    .quick-stats {
         display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-bottom: 24px;
-        padding: 16px;
-        background: rgba(26, 58, 82, 0.04);
-        border-radius: 10px;
+        gap: 1rem;
+        flex-wrap: wrap;
     }
 
-    .detail-item {
+    .stat-chip {
         display: flex;
         align-items: center;
-        gap: 10px;
-        color: #374151;
-        font-size: 0.95rem;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 0.625rem 1.25rem;
+        border-radius: 2rem;
+        color: white;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
     }
 
-    .detail-item i {
+    .stat-chip:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .stat-chip i {
         color: var(--hcc-gold);
-        width: 20px;
-        font-size: 16px;
     }
 
-    .btn-reserve {
-        display: block;
+    /* Notifications */
+    .notification-card {
+        max-width: 1400px;
+        margin: 0 auto 1.5rem;
+        padding: 1.25rem 1.5rem;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        position: relative;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .notification-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+
+    .notification-error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+
+    .notification-icon {
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .notification-content {
+        flex: 1;
+    }
+
+    .notification-content h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .notification-content p {
+        font-size: 0.9375rem;
+        opacity: 0.95;
+        margin: 0;
+    }
+
+    .notification-close {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: var(--radius-sm);
+        transition: all 0.2s;
+        font-size: 1rem;
+    }
+
+    .notification-close:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    /* Dashboard Sections */
+    .dashboard-section {
+        max-width: 1400px;
+        margin: 0 auto 2.5rem;
+        padding: 0 2rem;
+    }
+
+    .section-header-modern {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .header-icon-wrapper {
+        width: 3.5rem;
+        height: 3.5rem;
+        background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--hcc-gold);
+        font-size: 1.5rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--hcc-blue);
+        margin: 0 0 0.25rem 0;
+        letter-spacing: -0.025em;
+    }
+
+    .section-description {
+        font-size: 0.9375rem;
+        color: var(--text-tertiary);
+        margin: 0;
+    }
+
+    .facility-count-badge,
+    .reservation-count-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1.25rem;
+        background: white;
+        border: 1px solid var(--border-light);
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--hcc-blue);
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* Facility Grid */
+    .facility-grid-modern {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 2rem;
+    }
+
+    .facility-card-modern {
+        background: var(--background-card);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border-light);
+    }
+
+    .facility-card-modern:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--hcc-blue-light);
+    }
+
+    .card-header-gradient {
+        height: 0.5rem;
         width: 100%;
-        padding: 10px 20px;
+    }
+
+    .card-content {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .facility-icon-circle {
+        width: 4rem;
+        height: 4rem;
+        background: linear-gradient(135deg, var(--hcc-gold-light) 0%, var(--hcc-gold) 100%);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        color: var(--hcc-blue-dark);
+        font-size: 1.75rem;
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    }
+
+    .facility-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--hcc-blue);
+        margin: 0 0 0.75rem 0;
+        line-height: 1.3;
+    }
+
+    .facility-description {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .facility-features {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding: 1.25rem;
+        background: var(--background-tertiary);
+        border-radius: var(--radius-lg);
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .feature-icon {
+        width: 2rem;
+        height: 2rem;
+        background: white;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--hcc-gold);
+        font-size: 1rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .feature-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .feature-label {
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.125rem;
+    }
+
+    .feature-value {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .reserve-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 1rem;
         background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);
         color: white;
-        text-align: center;
-        text-decoration: none;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        transition: all 0.3s ease;
         border: none;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(26, 58, 82, 0.25);
-        white-space: nowrap;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-top: auto;
+        position: relative;
+        overflow: hidden;
     }
 
-    .btn-reserve:hover {
+    .reserve-button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .reserve-button:hover {
         background: linear-gradient(135deg, var(--hcc-blue-dark) 0%, var(--hcc-blue) 100%);
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(26, 58, 82, 0.35);
-        color: white;
+        box-shadow: 0 8px 20px rgba(26, 58, 82, 0.4);
     }
 
-    .btn-reserve i {
-        margin-right: 6px;
+    .reserve-button:hover::before {
+        width: 300px;
+        height: 300px;
     }
 
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-        color: #6b7280;
-        grid-column: 1 / -1;
+    .reserve-button i {
+        transition: transform 0.3s ease;
     }
 
-    .empty-state i {
-        font-size: 64px;
-        color: var(--hcc-gold);
-        margin-bottom: 20px;
-        opacity: 0.6;
+    .reserve-button:hover i {
+        transform: translateX(4px);
     }
 
-    .empty-state p {
-        font-size: 1.1rem;
-        margin-bottom: 20px;
+    /* Reservations Timeline */
+    .reservations-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
     }
 
-    .table-container {
-        overflow-x: auto;
-        border-radius: 12px;
-        border: 1px solid rgba(26, 58, 82, 0.1);
+    .reservation-card {
+        background: var(--background-card);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        display: flex;
+        position: relative;
     }
 
-    .reservations-table {
+    .reservation-card:hover {
+        border-color: var(--hcc-blue-light);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .reservation-status-indicator {
+        width: 0.375rem;
+        background: var(--border-medium);
+        transition: background 0.3s ease;
+    }
+
+    .status-dot {
         width: 100%;
-        border-collapse: collapse;
-        background: white;
+        height: 100%;
     }
 
-    .reservations-table thead {
-        background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);
-        color: white;
+    .status-pending {
+        background: var(--hcc-warning);
     }
 
-    .reservations-table th {
-        padding: 16px 20px;
-        text-align: left;
-        font-weight: 600;
-        font-size: 0.95rem;
-        white-space: nowrap;
+    .status-approved {
+        background: var(--hcc-success);
     }
 
-    .reservations-table th i {
-        margin-right: 6px;
-        color: var(--hcc-gold);
+    .status-rejected {
+        background: var(--hcc-danger);
     }
 
-    .reservations-table tbody tr {
-        border-bottom: 1px solid #e5e7eb;
-        transition: background-color 0.2s ease;
+    .status-cancelled {
+        background: var(--text-tertiary);
     }
 
-    .reservations-table tbody tr:hover {
-        background-color: rgba(26, 58, 82, 0.03);
+    .reservation-content {
+        flex: 1;
+        padding: 1.75rem;
     }
 
-    .reservations-table td {
-        padding: 16px 20px;
-        color: #374151;
-        font-size: 0.95rem;
+    .reservation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .reservation-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .facility-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--hcc-blue);
+        margin: 0;
+    }
+
+    .reservation-id {
+        font-size: 0.875rem;
+        color: var(--text-tertiary);
+        font-weight: 500;
+        padding: 0.25rem 0.75rem;
+        background: var(--background-tertiary);
+        border-radius: 2rem;
     }
 
     .status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 0.85rem;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
         font-weight: 600;
         white-space: nowrap;
     }
 
+    .status-badge i {
+        font-size: 0.875rem;
+    }
+
     .status-pending {
-        background: #fef3c7;
+        background: var(--hcc-warning-light);
         color: #92400e;
     }
 
     .status-approved {
-        background: #d1fae5;
+        background: var(--hcc-success-light);
         color: #065f46;
     }
 
     .status-rejected {
-        background: #fee2e2;
+        background: var(--hcc-danger-light);
         color: #991b1b;
     }
 
     .status-cancelled {
-        background: #e5e7eb;
-        color: #374151;
+        background: var(--background-tertiary);
+        color: var(--text-tertiary);
     }
 
-    .date-badge {
-        display: inline-flex;
+    .reservation-details {
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .detail-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+    }
+
+    .detail-row.highlight {
+        background: rgba(212, 175, 55, 0.08);
+        padding: 0.75rem;
+        border-radius: var(--radius-md);
+        margin: 0.25rem 0;
+    }
+
+    .detail-label {
+        display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 4px 12px;
-        background: rgba(212, 175, 55, 0.15);
-        color: var(--hcc-blue);
-        border-radius: 6px;
-        font-size: 0.9rem;
-        font-weight: 500;
+        gap: 0.5rem;
+        min-width: 110px;
+        color: var(--text-tertiary);
+        font-size: 0.875rem;
     }
 
-    .btn-cancel {
-        padding: 6px 12px;
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    .detail-label i {
+        color: var(--hcc-gold);
+        width: 1rem;
+    }
+
+    .detail-value {
+        flex: 1;
+        color: var(--text-primary);
+        font-size: 0.9375rem;
+        line-height: 1.5;
+    }
+
+    .detail-meta {
+        display: inline-block;
+        margin-left: 0.5rem;
+        color: var(--text-tertiary);
+        font-size: 0.8125rem;
+    }
+
+    .reservation-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .cancel-button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        background: linear-gradient(135deg, var(--hcc-danger) 0%, #dc2626 100%);
         color: white;
         border: none;
-        border-radius: 6px;
-        font-size: 0.8rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.3s ease;
+    }
+
+    .cancel-button:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .approved-message,
+    .rejected-message {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .approved-message {
+        background: var(--hcc-success-light);
+        color: #065f46;
+    }
+
+    .rejected-message {
+        background: var(--hcc-danger-light);
+        color: #991b1b;
+    }
+
+    .approved-message i,
+    .rejected-message i {
+        font-size: 1rem;
+    }
+
+    /* Empty States */
+    .empty-state-modern {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-tertiary) 100%);
+        border-radius: var(--radius-xl);
+        border: 2px dashed var(--border-medium);
+    }
+
+    .empty-state-modern.compact {
+        padding: 3rem 2rem;
+    }
+
+    .empty-state-icon {
+        width: 6rem;
+        height: 6rem;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, var(--hcc-gold-xlight) 0%, var(--hcc-gold-light) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--hcc-gold-dark);
+        font-size: 2.5rem;
+    }
+
+    .empty-state-icon.small {
+        width: 5rem;
+        height: 5rem;
+        font-size: 2rem;
+    }
+
+    .empty-state-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--hcc-blue);
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-state-description {
+        color: var(--text-tertiary);
+        font-size: 1rem;
+        max-width: 400px;
+        margin: 0 auto 1.5rem;
+        line-height: 1.6;
+    }
+
+    .refresh-button,
+    .primary-button {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        white-space: nowrap;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--hcc-blue) 0%, var(--hcc-blue-light) 100%);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
     }
 
-    .btn-cancel:hover {
-        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+    .refresh-button:hover,
+    .primary-button:hover {
+        background: linear-gradient(135deg, var(--hcc-blue-dark) 0%, var(--hcc-blue) 100%);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
     }
 
-    .text-muted {
-        color: #9ca3af;
-        font-style: italic;
+    /* View More */
+    .view-more-container {
+        margin-top: 2rem;
+        text-align: center;
     }
 
-    @keyframes slideDown {
+    .view-more-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 2rem;
+        background: white;
+        border: 1px solid var(--border-medium);
+        border-radius: var(--radius-md);
+        color: var(--hcc-blue);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .view-more-button:hover {
+        background: var(--background-tertiary);
+        border-color: var(--hcc-blue);
+        gap: 0.75rem;
+    }
+
+    /* Animations */
+    @keyframes slideIn {
         from {
             opacity: 0;
             transform: translateY(-20px);
@@ -499,27 +1090,179 @@
         }
     }
 
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .hero-content {
+            padding: 2.5rem 1.5rem;
+        }
+
+        .welcome-title {
+            font-size: 2.25rem;
+        }
+
+        .dashboard-section {
+            padding: 0 1.5rem;
+        }
+
+        .facility-grid-modern {
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        }
+    }
+
     @media (max-width: 768px) {
-        .dashboard-header h2 {
-            font-size: 1.8rem;
+        .hero-content {
+            padding: 2rem 1.25rem;
+            text-align: center;
         }
-        
-        .section-card {
-            padding: 24px;
+
+        .welcome-title {
+            font-size: 1.875rem;
         }
-        
-        .facility-grid {
+
+        .welcome-subtitle {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .quick-stats {
+            justify-content: center;
+        }
+
+        .dashboard-section {
+            padding: 0 1.25rem;
+        }
+
+        .section-header-modern {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-left {
+            width: 100%;
+        }
+
+        .facility-grid-modern {
             grid-template-columns: 1fr;
         }
-        
-        .table-container {
-            font-size: 0.85rem;
+
+        .reservation-header {
+            flex-direction: column;
+            align-items: flex-start;
         }
-        
-        .reservations-table th,
-        .reservations-table td {
-            padding: 12px;
+
+        .reservation-title {
+            width: 100%;
+        }
+
+        .detail-row {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .detail-label {
+            min-width: auto;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-content {
+            padding: 1.5rem 1rem;
+        }
+
+        .welcome-title {
+            font-size: 1.5rem;
+        }
+
+        .welcome-subtitle {
+            font-size: 1rem;
+        }
+
+        .stat-chip {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .dashboard-section {
+            padding: 0 1rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .facility-icon-circle {
+            width: 3.5rem;
+            height: 3.5rem;
+            font-size: 1.5rem;
+        }
+
+        .facility-name {
+            font-size: 1.25rem;
+        }
+
+        .reservation-content {
+            padding: 1.25rem;
+        }
+
+        .empty-state-modern {
+            padding: 2rem 1rem;
+        }
+
+        .empty-state-icon {
+            width: 5rem;
+            height: 5rem;
+            font-size: 2rem;
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
         }
     }
 </style>
+
+<script>
+    // Close notification functionality
+    document.querySelectorAll('.notification-close').forEach(button => {
+        button.addEventListener('click', function() {
+            const notification = this.closest('.notification-card');
+            notification.style.animation = 'slideOut 0.3s ease-out forwards';
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        });
+    });
+
+    // Add slideOut animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Smooth scroll to facilities section
+    document.querySelectorAll('a[href="#available-facilities"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const facilitiesSection = document.querySelector('.dashboard-section');
+            if (facilitiesSection) {
+                facilitiesSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+
+    // View more button functionality
+    document.querySelector('.view-more-button')?.addEventListener('click', function() {
+        // Add your view more logic here
+        console.log('View more reservations clicked');
+    });
+</script>
 @endsection
